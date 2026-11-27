@@ -2,13 +2,14 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch_ros.actions import Node
+import xacro
 
 
 def generate_launch_description():
     pkg_share = get_package_share_directory("rb_demo")
     urdf_path = os.path.join(pkg_share, "urdf", "robot.urdf")
-    with open(urdf_path, "r", encoding="utf-8") as f:
-        robot_desc = f.read()
+    doc = xacro.process_file(urdf_path)
+    robot_desc = doc.toxml()
 
     return LaunchDescription([
         Node(
