@@ -8,6 +8,8 @@ import xacro
 def generate_launch_description():
     pkg_share = get_package_share_directory("rb_demo")
     urdf_path = os.path.join(pkg_share, "urdf", "robot.urdf")
+    rviz_config = os.path.join(pkg_share, "rviz", "display.rviz")
+
     doc = xacro.process_file(urdf_path)
     robot_desc = doc.toxml()
 
@@ -27,5 +29,6 @@ def generate_launch_description():
             package="rviz2",
             executable="rviz2",
             output="screen",
+            arguments=["-d", rviz_config],
         ),
     ])
