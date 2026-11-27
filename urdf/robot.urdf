@@ -46,63 +46,69 @@
       <child link="${prefix}_rocker_link"/>
       <origin xyz="0.02 ${side * 0.088} 0.0" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
-      <limit lower="-0.5" upper="0.5" effort="20" velocity="2.0"/>
+      <limit lower="-0.3" upper="0.3" effort="20" velocity="2.0"/>
+      <dynamics damping="0.5" friction="0.2"/>
     </joint>
 
     <link name="${prefix}_rocker_link">
+      <!-- ذراع أمامي نحو مفصل البوغي (x: 0 -> 0.075, z: 0 -> 0) -->
       <visual>
         <origin xyz="0.0375 0 0" rpy="0 1.5708 0"/>
         <geometry>
-          <cylinder radius="0.012" length="0.075"/>
+          <cylinder radius="0.008" length="0.075"/>
         </geometry>
         <material name="blue_arm"/>
       </visual>
+      <!-- ذراع خلفي نحو العجلة الخلفية (x: 0 -> -0.150, z: 0 -> -0.070) -->
       <visual>
-        <origin xyz="-0.075 0 -0.035" rpy="0 -0.4366 0"/>
+        <origin xyz="-0.075 0 -0.035" rpy="0 1.1233 0"/>
         <geometry>
-          <cylinder radius="0.012" length="0.1655"/>
+          <cylinder radius="0.008" length="0.1655"/>
         </geometry>
         <material name="blue_arm"/>
       </visual>
       <inertial>
-        <mass value="0.3"/>
-        <inertia ixx="0.0005" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.0005"/>
+        <mass value="0.2"/>
+        <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0004" iyz="0" izz="0.0004"/>
       </inertial>
     </link>
 
     <joint name="${prefix}_bogie_joint" type="revolute">
       <parent link="${prefix}_rocker_link"/>
       <child link="${prefix}_bogie_link"/>
-      <origin xyz="0.075 ${side * 0.015} 0.0" rpy="0 0 0"/>
+      <origin xyz="0.075 ${side * 0.010} 0.0" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
-      <limit lower="-0.6" upper="0.6" effort="20" velocity="2.0"/>
+      <limit lower="-0.3" upper="0.3" effort="20" velocity="2.0"/>
+      <dynamics damping="0.5" friction="0.2"/>
     </joint>
 
     <link name="${prefix}_bogie_link">
+      <!-- ذراع نحو العجلة الوسطى (x: 0 -> -0.075, z: 0 -> -0.070) -->
       <visual>
-        <origin xyz="-0.0375 0 -0.035" rpy="0 -0.7509 0"/>
+        <origin xyz="-0.0375 0 -0.035" rpy="0 0.8187 0"/>
         <geometry>
-          <cylinder radius="0.011" length="0.1026"/>
+          <cylinder radius="0.008" length="0.1026"/>
         </geometry>
         <material name="blue_arm"/>
       </visual>
+      <!-- ذراع نحو العجلة الأمامية (x: 0 -> 0.055, z: 0 -> -0.070) -->
       <visual>
-        <origin xyz="0.0275 0 -0.035" rpy="0 0.9048 0"/>
+        <origin xyz="0.0275 0 -0.035" rpy="0 -0.6658 0"/>
         <geometry>
-          <cylinder radius="0.011" length="0.0890"/>
+          <cylinder radius="0.008" length="0.0890"/>
         </geometry>
         <material name="blue_arm"/>
       </visual>
       <inertial>
-        <mass value="0.25"/>
-        <inertia ixx="0.0003" ixy="0" ixz="0" iyy="0.0003" iyz="0" izz="0.0003"/>
+        <mass value="0.15"/>
+        <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0003" iyz="0" izz="0.0003"/>
       </inertial>
     </link>
 
     <joint name="${prefix}_rear_wheel_joint" type="continuous">
       <parent link="${prefix}_rocker_link"/>
       <child link="${prefix}_rear_wheel"/>
-      <origin xyz="-0.150 ${side * 0.020} -0.070" rpy="0 0 0"/>
+      <origin xyz="-0.150 ${side * 0.015} -0.070" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
     </joint>
 
