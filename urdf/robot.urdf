@@ -51,7 +51,6 @@
     </joint>
 
     <link name="${prefix}_rocker_link">
-      <!-- ذراع أمامي نحو مفصل البوغي (x: 0 -> 0.075, z: 0 -> 0) -->
       <visual>
         <origin xyz="0.0375 0 0" rpy="0 1.5708 0"/>
         <geometry>
@@ -59,7 +58,6 @@
         </geometry>
         <material name="blue_arm"/>
       </visual>
-      <!-- ذراع خلفي نحو العجلة الخلفية (x: 0 -> -0.150, z: 0 -> -0.070) -->
       <visual>
         <origin xyz="-0.075 0 -0.035" rpy="0 1.1233 0"/>
         <geometry>
@@ -83,7 +81,6 @@
     </joint>
 
     <link name="${prefix}_bogie_link">
-      <!-- ذراع نحو العجلة الوسطى (x: 0 -> -0.075, z: 0 -> -0.070) -->
       <visual>
         <origin xyz="-0.0375 0 -0.035" rpy="0 0.8187 0"/>
         <geometry>
@@ -91,7 +88,6 @@
         </geometry>
         <material name="blue_arm"/>
       </visual>
-      <!-- ذراع نحو العجلة الأمامية (x: 0 -> 0.055, z: 0 -> -0.070) -->
       <visual>
         <origin xyz="0.0275 0 -0.035" rpy="0 -0.6658 0"/>
         <geometry>
@@ -132,6 +128,11 @@
       </inertial>
     </link>
 
+    <gazebo reference="${prefix}_rear_wheel">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
+
     <joint name="${prefix}_mid_wheel_joint" type="continuous">
       <parent link="${prefix}_bogie_link"/>
       <child link="${prefix}_mid_wheel"/>
@@ -158,6 +159,11 @@
         <inertia ixx="0.00005" ixy="0" ixz="0" iyy="0.00008" iyz="0" izz="0.00005"/>
       </inertial>
     </link>
+
+    <gazebo reference="${prefix}_mid_wheel">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
 
     <joint name="${prefix}_front_wheel_joint" type="continuous">
       <parent link="${prefix}_bogie_link"/>
@@ -186,9 +192,51 @@
       </inertial>
     </link>
 
+    <gazebo reference="${prefix}_front_wheel">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
+
   </xacro:macro>
 
   <xacro:rocker_bogie_side prefix="left" side="1"/>
   <xacro:rocker_bogie_side prefix="right" side="-1"/>
+
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+    </plugin>
+
+    <plugin filename="gz-sim-joint-controller-system"
+            name="gz::sim::systems::JointController">
+      <joint_name>left_rear_wheel_joint</joint_name>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system"
+            name="gz::sim::systems::JointController">
+      <joint_name>left_mid_wheel_joint</joint_name>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system"
+            name="gz::sim::systems::JointController">
+      <joint_name>left_front_wheel_joint</joint_name>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system"
+            name="gz::sim::systems::JointController">
+      <joint_name>right_rear_wheel_joint</joint_name>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system"
+            name="gz::sim::systems::JointController">
+      <joint_name>right_mid_wheel_joint</joint_name>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system"
+            name="gz::sim::systems::JointController">
+      <joint_name>right_front_wheel_joint</joint_name>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+  </gazebo>
 
 </robot>

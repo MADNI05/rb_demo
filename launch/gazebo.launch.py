@@ -39,8 +39,33 @@ def generate_launch_description():
         ],
     )
 
+    wheel_joints = [
+        "left_rear_wheel_joint",
+        "left_mid_wheel_joint",
+        "left_front_wheel_joint",
+        "right_rear_wheel_joint",
+        "right_mid_wheel_joint",
+        "right_front_wheel_joint",
+    ]
+
+    bridge_args = [
+        "/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model",
+    ]
+    for joint in wheel_joints:
+        bridge_args.append(
+            f"/model/rb_demo/joint/{joint}/cmd_vel@std_msgs/msg/Float64]gz.msgs.Double"
+        )
+
+    bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        output="screen",
+        arguments=bridge_args,
+    )
+
     return LaunchDescription([
         rsp,
         gz_sim,
         spawn_robot,
+        bridge,
     ])
