@@ -63,9 +63,16 @@ def generate_launch_description():
         arguments=bridge_args,
     )
 
+    cmd_vel_bridge = Node(
+        package="rb_demo",
+        executable="cmd_vel_to_wheels.py",
+        output="screen",
+    )
+
     return LaunchDescription([
         rsp,
         gz_sim,
         spawn_robot,
         bridge,
+        cmd_vel_bridge,
     ])
