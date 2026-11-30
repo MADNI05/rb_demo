@@ -10,6 +10,9 @@
   <material name="dark_wheel">
     <color rgba="0.15 0.15 0.15 1.0"/>
   </material>
+  <material name="sensor_blue">
+    <color rgba="0.10 0.70 0.90 1.0"/>
+  </material>
 
   <link name="base_footprint"/>
 
@@ -39,6 +42,88 @@
     </inertial>
   </link>
 
+  <!-- IMU Sensor -->
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.015" rpy="0 0 0"/>
+  </joint>
+
+  <link name="imu_link">
+    <inertial>
+      <mass value="0.02"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>50</update_rate>
+      <visualize>false</visualize>
+      <topic>imu/data</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <!-- 2D LiDAR Sensor -->
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 0.055" rpy="0 0 0"/>
+  </joint>
+
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.03" length="0.03"/>
+      </geometry>
+      <material name="sensor_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.03" length="0.03"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.08"/>
+      <inertia ixx="2e-5" ixy="0" ixz="0" iyy="2e-5" iyz="0" izz="3e-5"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar_sensor" type="gpu_lidar">
+      <always_on>true</always_on>
+      <update_rate>10</update_rate>
+      <visualize>true</visualize>
+      <topic>scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>8.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </ray>
+    </sensor>
+  </gazebo>
+
   <xacro:macro name="rocker_bogie_side" params="prefix side">
 
     <joint name="${prefix}_rocker_joint" type="revolute">
@@ -47,7 +132,7 @@
       <origin xyz="0.02 ${side * 0.088} 0.0" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
       <limit lower="-0.3" upper="0.3" effort="20" velocity="2.0"/>
-      <dynamics damping="0.5" friction="0.2"/>
+      <dynamics damping="4.0" friction="1.5"/>
     </joint>
 
     <link name="${prefix}_rocker_link">
@@ -77,7 +162,7 @@
       <origin xyz="0.075 ${side * 0.010} 0.0" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
       <limit lower="-0.3" upper="0.3" effort="20" velocity="2.0"/>
-      <dynamics damping="0.5" friction="0.2"/>
+      <dynamics damping="4.0" friction="1.5"/>
     </joint>
 
     <link name="${prefix}_bogie_link">
@@ -205,6 +290,14 @@
   <gazebo>
     <plugin filename="gz-sim-joint-state-publisher-system"
             name="gz::sim::systems::JointStatePublisher">
+    </plugin>
+
+    <plugin filename="gz-sim-imu-system"
+            name="gz::sim::systems::Imu">
+    </plugin>
+
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
     </plugin>
 
     <plugin filename="gz-sim-joint-controller-system"
