@@ -14,10 +14,11 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
-install(DIRECTORY urdf launch DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY urdf launch worlds DESTINATION share/${PROJECT_NAME})
 
 install(PROGRAMS
   scripts/cmd_vel_to_wheels.py
+  scripts/auto_terrain_nav.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

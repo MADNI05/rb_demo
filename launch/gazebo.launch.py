@@ -1,7 +1,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, TimerAction
+from launch.actions import IncludeLaunchDescription, SetEnvironmentVariable, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 import xacro
@@ -21,11 +21,17 @@ def generate_launch_description():
         parameters=[{"robot_description": robot_desc}],
     )
 
+    world_path = os.path.join(pkg_share, "worlds", "ascendant_terrain.sdf")
+    gz_resource_path = SetEnvironmentVariable(
+        name="GZ_SIM_RESOURCE_PATH",
+        value=os.path.join(pkg_share, "worlds"),
+    )
+
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(ros_gz_sim_share, "launch", "gz_sim.launch.py")
         ),
-        launch_arguments={"gz_args": "-r empty.sdf"}.items(),
+        launch_arguments={"gz_args": f"-r {world_path}"}.items(),
     )
 
     spawn_robot_node = Node(
@@ -77,6 +83,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        gz_resource_path,
         rsp,
         gz_sim,
         spawn_robot,
